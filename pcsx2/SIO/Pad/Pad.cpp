@@ -127,6 +127,9 @@ void Pad::LoadConfig(const SettingsInterface& si)
 		const bool use_diagonal_scale_correction = si.GetBoolValue(section.c_str(), "UseDiagonalScaleCorrection", Pad::DEFAULT_USE_DIAGONAL_SCALE_CORRECTION);
 		const float button_deadzone = si.GetFloatValue(section.c_str(), "ButtonDeadzone", Pad::DEFAULT_BUTTON_DEADZONE);
 		pad->SetAxisScale(axis_deadzone, axis_scale);
+		const float curve_l = si.GetFloatValue(section.c_str(), "LeftStickCurve", 1.0f);
+		const float curve_r = si.GetFloatValue(section.c_str(), "RightStickCurve", 1.0f);
+		pad->SetAxisCurve(curve_l, curve_r);
 		pad->SetDiagonalScaleCorrection(use_diagonal_scale_correction);
 		pad->SetButtonDeadzone(button_deadzone);
 
@@ -385,6 +388,8 @@ void Pad::CopyConfiguration(SettingsInterface* dest_si, const SettingsInterface&
 		if (copy_pad_config)
 		{
 			dest_si->CopyFloatValue(src_si, section.c_str(), "AxisScale");
+			dest_si->CopyFloatValue(src_si, section.c_str(), "LeftStickCurve");
+			dest_si->CopyFloatValue(src_si, section.c_str(), "RightStickCurve");
 
 			if (info->vibration_caps != Pad::VibrationCapabilities::NoVibration)
 			{

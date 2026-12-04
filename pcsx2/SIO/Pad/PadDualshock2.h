@@ -72,6 +72,9 @@ private:
 	std::array<u8, VIBRATION_MOTORS> vibrationMotors = {};
 	float axisScale = 1.0f;
 	float axisDeadzone = 0.0f;
+	// Response curve exponents for the left and right stick. 1.0 is linear.
+	float axisCurveL = 1.0f;
+	float axisCurveR = 1.0f;
 	// Determines if inputs from the host should be corrected from square pickup zone to circular
 	bool useDiagonalScaleCorrection = false;
 	std::array<float, 2> vibrationScale = {1.0f, 1.0f};
@@ -147,6 +150,7 @@ public:
 	void SetVibrationScale(u32 motor, float scale) override;
 	float GetPressureModifier() const override;
 	void SetPressureModifier(float mod) override;
+	void SetAxisCurve(float left, float right) override;
 	void SetButtonDeadzone(float deadzone) override;
 	void SetAnalogInvertL(bool x, bool y) override;
 	void SetAnalogInvertR(bool x, bool y) override;

@@ -48,6 +48,8 @@ public: // Public members
 	virtual void SetVibrationScale(u32 motor, float scale) = 0;
 	virtual float GetPressureModifier() const = 0;
 	virtual void SetPressureModifier(float mod) = 0;
+	// Stick response curve exponents. Default does nothing (only the DualShock 2 uses it).
+	virtual void SetAxisCurve(float left, float right) {}
 	virtual void SetButtonDeadzone(float deadzone) = 0;
 	virtual void SetAnalogInvertL(bool x, bool y) = 0;
 	virtual void SetAnalogInvertR(bool x, bool y) = 0;

@@ -73,6 +73,16 @@ static const SettingInfo s_settings[] = {
 			"Transforms analog stick pickup zone from a square to a circle, allows for full input at diagonals without also scaling the X and Y axes. "
 			"Ideal for modern controllers with square pickup zones, e.g. DualShock 4, Xbox One. Setting Analog Sensitivity to 100% is recommended with this setting."),
 		"false", "", "", "", TRANSLATE_NOOP("Pad", "%.0f%%"), nullptr, nullptr, 0.0f},
+	{SettingInfo::Type::Float, "LeftStickCurve", TRANSLATE_NOOP("Pad", "Left Stick Response Curve"),
+		TRANSLATE_NOOP("Pad",
+			"Sets the response curve exponent of the left analog stick. 1.00 is linear. Higher values give finer "
+			"control near the center and keep the full range at the edge. 1.50 to 2.00 is a good start for steering."),
+		"1.00", "1.00", "3.00", "0.05", "%.2f", nullptr, nullptr, 1.0f},
+	{SettingInfo::Type::Float, "RightStickCurve", TRANSLATE_NOOP("Pad", "Right Stick Response Curve"),
+		TRANSLATE_NOOP("Pad",
+			"Sets the response curve exponent of the right analog stick. 1.00 is linear. Higher values give finer "
+			"control near the center and keep the full range at the edge."),
+		"1.00", "1.00", "3.00", "0.05", "%.2f", nullptr, nullptr, 1.0f},
 	{SettingInfo::Type::Float, "LargeMotorScale", TRANSLATE_NOOP("Pad", "Large Motor Vibration Scale"),
 		TRANSLATE_NOOP("Pad", "Increases or decreases the intensity of low frequency vibration sent by the game."),
 		"1.00", "0.00", "2.00", "0.01", TRANSLATE_NOOP("Pad", "%.0f%%"), nullptr, nullptr, 100.0f},
@@ -570,6 +580,12 @@ void PadDualshock2::Set(u32 index, float value)
 
 	if (IsAnalogKey(index))
 	{
+		// Response curve: apply the exponent to the half-axis value (0..1) before the scale.
+		// 1.0 is linear. Higher values give finer control near the center, full value stays at full deflection.
+		const float curve = (index <= Inputs::PAD_L_LEFT) ? this->axisCurveL : this->axisCurveR;
+		if (curve != 1.0f && value > 0.0f)
+			value = std::pow(std::min(value, 1.0f), curve);
+
 		this->rawInputs[index] = static_cast<u8>(std::clamp(value * this->axisScale * 255.0f, 0.0f, 255.0f));
 
 		//                          Left -> -- -> Right
@@ -804,6 +820,12 @@ float PadDualshock2::GetPressureModifier() const
 void PadDualshock2::SetPressureModifier(float mod)
 {
 	this->pressureModifier = mod;
+}
+
+void PadDualshock2::SetAxisCurve(float left, float right)
+{
+	this->axisCurveL = std::clamp(left, 1.0f, 3.0f);
+	this->axisCurveR = std::clamp(right, 1.0f, 3.0f);
 }
 
 void PadDualshock2::SetButtonDeadzone(float deadzone)

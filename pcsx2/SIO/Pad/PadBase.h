@@ -50,6 +50,8 @@ public: // Public members
 	virtual void SetPressureModifier(float mod) = 0;
 	// Stick response curve exponents. Default does nothing (only the DualShock 2 uses it).
 	virtual void SetAxisCurve(float left, float right) {}
+	// Stick anti-deadzone. Default does nothing (only the DualShock 2 uses it).
+	virtual void SetAxisAntiDeadzone(float left, float right) {}
 	virtual void SetButtonDeadzone(float deadzone) = 0;
 	virtual void SetAnalogInvertL(bool x, bool y) = 0;
 	virtual void SetAnalogInvertR(bool x, bool y) = 0;

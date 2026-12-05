@@ -75,6 +75,9 @@ private:
 	// Response curve exponents for the left and right stick. 1.0 is linear.
 	float axisCurveL = 1.0f;
 	float axisCurveR = 1.0f;
+	// Anti-deadzone for the left and right stick (0..0.5). 0 is off.
+	float axisAntiDeadzoneL = 0.0f;
+	float axisAntiDeadzoneR = 0.0f;
 	// Determines if inputs from the host should be corrected from square pickup zone to circular
 	bool useDiagonalScaleCorrection = false;
 	std::array<float, 2> vibrationScale = {1.0f, 1.0f};
@@ -151,6 +154,7 @@ public:
 	float GetPressureModifier() const override;
 	void SetPressureModifier(float mod) override;
 	void SetAxisCurve(float left, float right) override;
+	void SetAxisAntiDeadzone(float left, float right) override;
 	void SetButtonDeadzone(float deadzone) override;
 	void SetAnalogInvertL(bool x, bool y) override;
 	void SetAnalogInvertR(bool x, bool y) override;

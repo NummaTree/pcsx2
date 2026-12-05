@@ -83,6 +83,16 @@ static const SettingInfo s_settings[] = {
 			"Sets the response curve exponent of the right analog stick. 1.00 is linear. Higher values give finer "
 			"control near the center and keep the full range at the edge."),
 		"1.00", "1.00", "3.00", "0.05", "%.2f", nullptr, nullptr, 1.0f},
+	{SettingInfo::Type::Float, "LeftStickAntiDeadzone", TRANSLATE_NOOP("Pad", "Left Stick Anti-Deadzone"),
+		TRANSLATE_NOOP("Pad",
+			"Jumps over the game's own deadzone: the smallest stick movement outside the Analog Deadzone starts at this "
+			"value. 0% is off. Set Analog Deadzone to 3-5% to stop stick noise from triggering it."),
+		"0.00", "0.00", "0.50", "0.01", TRANSLATE_NOOP("Pad", "%.0f%%"), nullptr, nullptr, 100.0f},
+	{SettingInfo::Type::Float, "RightStickAntiDeadzone", TRANSLATE_NOOP("Pad", "Right Stick Anti-Deadzone"),
+		TRANSLATE_NOOP("Pad",
+			"Jumps over the game's own deadzone: the smallest stick movement outside the Analog Deadzone starts at this "
+			"value. 0% is off. Set Analog Deadzone to 3-5% to stop stick noise from triggering it."),
+		"0.00", "0.00", "0.50", "0.01", TRANSLATE_NOOP("Pad", "%.0f%%"), nullptr, nullptr, 100.0f},
 	{SettingInfo::Type::Float, "LargeMotorScale", TRANSLATE_NOOP("Pad", "Large Motor Vibration Scale"),
 		TRANSLATE_NOOP("Pad", "Increases or decreases the intensity of low frequency vibration sent by the game."),
 		"1.00", "0.00", "2.00", "0.01", TRANSLATE_NOOP("Pad", "%.0f%%"), nullptr, nullptr, 100.0f},
@@ -582,9 +592,34 @@ void PadDualshock2::Set(u32 index, float value)
 	{
 		// Response curve: apply the exponent to the half-axis value (0..1) before the scale.
 		// 1.0 is linear. Higher values give finer control near the center, full value stays at full deflection.
-		const float curve = (index <= Inputs::PAD_L_LEFT) ? this->axisCurveL : this->axisCurveR;
-		if (curve != 1.0f && value > 0.0f)
-			value = std::pow(std::min(value, 1.0f), curve);
+		const bool leftStick = (index <= Inputs::PAD_L_LEFT);
+		const float curve = leftStick ? this->axisCurveL : this->axisCurveR;
+		const float antiDeadzone = leftStick ? this->axisAntiDeadzoneL : this->axisAntiDeadzoneR;
+		if (value > 0.0f)
+		{
+			value = std::min(value, 1.0f);
+			if (antiDeadzone > 0.0f)
+			{
+				// Inner deadzone (Analog Deadzone) per half-axis, so stick noise does not trigger the jump.
+				const float dz = this->axisDeadzone;
+				if (dz >= 1.0f || value <= dz)
+				{
+					value = 0.0f;
+				}
+				else
+				{
+					value = (value - dz) / (1.0f - dz);
+					if (curve != 1.0f)
+						value = std::pow(value, curve);
+					// Anti-deadzone: start at antiDeadzone, keep 1.0 at full deflection.
+					value = antiDeadzone + (1.0f - antiDeadzone) * value;
+				}
+			}
+			else if (curve != 1.0f)
+			{
+				value = std::pow(value, curve);
+			}
+		}
 
 		this->rawInputs[index] = static_cast<u8>(std::clamp(value * this->axisScale * 255.0f, 0.0f, 255.0f));
 
@@ -826,6 +861,12 @@ void PadDualshock2::SetAxisCurve(float left, float right)
 {
 	this->axisCurveL = std::clamp(left, 1.0f, 3.0f);
 	this->axisCurveR = std::clamp(right, 1.0f, 3.0f);
+}
+
+void PadDualshock2::SetAxisAntiDeadzone(float left, float right)
+{
+	this->axisAntiDeadzoneL = std::clamp(left, 0.0f, 0.5f);
+	this->axisAntiDeadzoneR = std::clamp(right, 0.0f, 0.5f);
 }
 
 void PadDualshock2::SetButtonDeadzone(float deadzone)

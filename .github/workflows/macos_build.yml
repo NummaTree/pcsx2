@@ -12,7 +12,7 @@ on:
       os:
         required: false
         type: string
-        default: macos-26
+        default: macos-15
       arch:
         required: false
         type: string
@@ -66,8 +66,13 @@ jobs:
           echo "#define DEFAULT_UPDATER_CHANNEL \"stable\"" > ./pcsx2-qt/DefaultUpdaterChannel.h
           cat ./pcsx2-qt/DefaultUpdaterChannel.h
 
-      - name: Use Xcode 26.2
-        run: sudo xcode-select -s /Applications/Xcode_26.2.app
+      - name: Use Xcode 26 (newest available)
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=/Applications/Xcode_26.2.app
+          [ -d "$XC" ] || XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $XC"
+          sudo xcode-select -s "$XC"
 
       - name: Install Metal Toolchain
         run: |

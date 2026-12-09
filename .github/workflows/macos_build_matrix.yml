@@ -16,11 +16,12 @@ jobs:
     with:
       jobName: "MacOS Build"
       artifactPrefixName: "PCSX2-macos-Qt"
+      os: macos-15-intel # arm64 runners have no capacity on this fork
       sign_and_notarize: true # If we find that notarization takes a long time we should disable that on PR builds
     secrets: inherit
   build_macos_qt_arm:
     name: "arm64"
-    if: github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request'
+    if: false # disabled: arm64 runners have no capacity on this fork
     uses: ./.github/workflows/macos_build.yml
     with:
       jobName: "MacOS arm64 Build"

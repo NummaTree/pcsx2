@@ -70,7 +70,8 @@ jobs:
         run: |
           ls -d /Applications/Xcode*.app
           XC=/Applications/Xcode_26.2.app
-          [ -d "$XC" ] || XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          [ -d "$XC" ] || XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           echo "Using $XC"
           sudo xcode-select -s "$XC"
 
